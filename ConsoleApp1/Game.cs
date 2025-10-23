@@ -18,13 +18,16 @@ namespace ConsoleApp1
 
         float[] vertices =
         {
-            0.0f, 0.5f, 0.0f, //TOP
-            -0.5f, -0.5f, 0.0f,//BL
+            -0.5f, 0.5f, 0.0f, //TOP
+            0.5f, 0.5f, 0.0f,//BL
             0.5f, -0.5f, 0.0f,
+            -0.5f, -0.5f, 0.0f,
 
-            0.8f, 0.0f, 0.5f,
-            -0.5f, -1.0f, 0.0f,
-            -1.0f, 0.0f, 0.0f
+        };
+
+        uint[] indices =
+        {
+            0, 1, 2, 2, 3, 0,
 
         };
 
@@ -32,6 +35,8 @@ namespace ConsoleApp1
 
         int vao; // stand for vertex array object
         int vbo; // stand for vertex buffer object
+        int ebo;
+
         int shaderProgram;
         int shaderProgram2;
 
@@ -61,10 +66,14 @@ namespace ConsoleApp1
 
             vao = GL.GenVertexArray();
             vbo = GL.GenBuffer();
+            ebo = GL.GenBuffer();
 
             GL.BindVertexArray(vao);
             GL.BindBuffer(BufferTarget.ArrayBuffer,vbo);
             GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.StaticDraw);
+
+            GL.BindBuffer(BufferTarget.ElementArrayBuffer,ebo);
+            GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
           
             GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 0 , 0);
             GL.EnableVertexAttribArray(0);
@@ -118,14 +127,22 @@ namespace ConsoleApp1
         {
             GL.ClearColor(1.0f, 0.0f, 0.0f, 1.0f);
             GL.Clear(ClearBufferMask.ColorBufferBit);
+            double timeValue = GLFW.GetTime();
+            double colorValue = Math.Sin(timeValue) / 2.0f + 0.5f;
+
+            int colorLocation = GL.GetUniformLocation(shaderProgram, "ourColor");
 
             GL.UseProgram(shaderProgram);
-            GL.BindVertexArray(vao);
-            GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
+            GL.Uniform4(colorLocation, 0.0f, 0.0f, (float)colorValue, 1.0f);
 
-            GL.UseProgram(shaderProgram2);
             GL.BindVertexArray(vao);
-            GL.DrawArrays(PrimitiveType.Triangles, 3, 6);
+            
+            GL.DrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, 0);
+           // GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
+
+            //GL.UseProgram(shaderProgram2);
+            //GL.BindVertexArray(vao);
+            //GL.DrawArrays(PrimitiveType.Triangles, 3, 6);
 
             Context.SwapBuffers();
             base.OnRenderFrame(args);
